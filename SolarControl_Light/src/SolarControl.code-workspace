@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "../../../../../mariadb-test"
+		},
+		{
+			"name": "SolarControl_Temp",
+			"path": "../../SolarControl_Temp"
+		},
+		{
+			"name": "SolarControl_Light",
+			"path": ".."
+		},
+		{
+			"path": "../../SolarControl_Servo"
+		}
+	],
+	"settings": {}
+}
