@@ -19,17 +19,6 @@ void setup() {
 }
 
 void loop() {
-//  MQTT.sendData(TOPIC, dht.readTemperature());
-
-
-  if (!client.connected()) MQTT.MQTTConnect();
-  client.loop();
-  if (isnan(dht.readTemperature())) {
-    Serial.println("Fejl: Kunne ikke læse DHT11!");
-    return;
-  }
-  client.publish(TOPIC, (String(dht.readTemperature()) + " °C").c_str());
-  Serial.println(dht.readTemperature());
-
+  MQTT.sendData(TOPIC, dht.readTemperature());
   delay(500);
 }

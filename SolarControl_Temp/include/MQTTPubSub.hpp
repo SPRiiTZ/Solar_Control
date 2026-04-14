@@ -37,7 +37,7 @@ struct struct_MQTT{
       }
     }
     client.setServer(mqttSERVER, mqttPORT);
-    //client.setCallback(callback);
+    client.setCallback(callback);
   }
 
   static void callback(char* topic, byte* message, unsigned int length) {
