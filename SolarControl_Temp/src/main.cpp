@@ -1,11 +1,13 @@
 #include <Arduino.h>
-#include <DHT.h>
+#include <DallasTemperature.h>
+#include <OneWire.h>
 #include <MQTTPubSub.hpp>
 
-#define DHT11_PIN 18
 #define TOPIC "esp32/temp"
+#define ONE_WIRE_BUS 25 //GPIO pin that DS18B20's data cable is connected to
 
-DHT dht(DHT11_PIN, DHT11);
+OneWire oneWire(ONE_WIRE_BUS);
+DallasTemperature sensors(&oneWire);
 
 struct_Wifi WIFI;
 struct_MQTT MQTT;
@@ -15,10 +17,12 @@ void setup() {
   WIFI.setup();
   MQTT.MQTTConnect();
 
-  dht.begin();
+  sensors.begin();
 }
 
 void loop() {
-  MQTT.sendData(TOPIC, dht.readTemperature());
-  delay(500);
+  sensors.requestTemperatures();
+  Serial.println(sensors.getTempCByIndex(0));
+  MQTT.sendData(TOPIC, sensors.getTempCByIndex(0));
+  delay(1000);
 }

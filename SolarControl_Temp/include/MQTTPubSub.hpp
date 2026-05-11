@@ -30,14 +30,19 @@ struct struct_Wifi{
 };
 
 struct struct_MQTT{
+  
+  static int stepperPosition;
+
   void MQTTConnect(){
+    client.setServer(mqttSERVER, mqttPORT);
+    client.setCallback(callback);
+    
     if (!client.connected()) {
       if (client.connect("ESP32Client")) {
         Serial.println("Connected to MQTT");
+        client.subscribe("esp32/stepper");
       }
     }
-    client.setServer(mqttSERVER, mqttPORT);
-    client.setCallback(callback);
   }
 
   static void callback(char* topic, byte* message, unsigned int length) {
@@ -56,6 +61,18 @@ struct struct_MQTT{
 
     // If a message is received on the topic esp32/output, you check if the message is either "on" or "off". 
     // Changes the output state according to the message
+
+    if (String(topic) == "esp32/stepper")
+    {
+      if (messageTemp == "10"){
+        stepperPosition = 10;
+      }
+      if (messageTemp == "20"){
+        stepperPosition = 20;
+      }
+    }
+    
+
     /*
     if (String(topic) == "esp32/output") {
       Serial.print("Changing output to ");
@@ -81,11 +98,11 @@ struct struct_MQTT{
     client.publish(topic, (String(payload) + " °C").c_str());
   }
 
-  void receiveData(char* topic){
+  void receiveData(){
     if (!client.connected()) MQTTConnect();
     client.loop();
-    client.subscribe("esp32/stepper");
   }
 };
 
+int struct_MQTT::stepperPosition = 0;  // add this
 #endif
