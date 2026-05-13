@@ -45,6 +45,10 @@ struct struct_MQTT{
     }
   }
 
+  void MQTTSubscribe(char* TOPIC){
+    client.subscribe(TOPIC);
+  }
+
   static void callback(char* topic, byte* message, unsigned int length) {
     Serial.print("Message arrived on topic: ");
     Serial.print(topic);
@@ -91,11 +95,16 @@ struct struct_MQTT{
   void sendData(char* topic, float payload){
     if (!client.connected()) MQTTConnect();
     client.loop();
-    if (isnan(payload)) {
-      Serial.println("Fejl: Kunne ikke læse DHT11!");
-      return;
+    if (topic == "esp32/temp"){
+      if (isnan(payload)) {
+        Serial.println("Fejl: Kunne ikke læse Dallas!");
+        return;
+      }
+      client.publish(topic, (String(payload) + " °C").c_str());
     }
-    client.publish(topic, (String(payload) + " °C").c_str());
+    if (topic == "esp32/ldr"){
+      client.publish(topic, (String(payload) + " %").c_str());
+    }
   }
 
   void receiveData(){
