@@ -30,7 +30,7 @@ void loop() {
     Serial.print("Light %: ");
     Serial.println(percent);
 
-    MQTT.sendData(TOPIC, percent);
+    MQTT.sendData(TOPIC, (String(percent)).c_str());
 
     delay(1000);
 }

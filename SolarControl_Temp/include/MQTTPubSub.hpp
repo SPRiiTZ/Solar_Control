@@ -40,7 +40,6 @@ struct struct_MQTT{
     if (!client.connected()) {
       if (client.connect("ESP32Client")) {
         Serial.println("Connected to MQTT");
-        client.subscribe("esp32/stepper");
       }
     }
   }
@@ -66,14 +65,9 @@ struct struct_MQTT{
     // If a message is received on the topic esp32/output, you check if the message is either "on" or "off". 
     // Changes the output state according to the message
 
-    if (String(topic) == "esp32/stepper")
+    if (String(topic) == "esp32/stepper/value")
     {
-      if (messageTemp == "10"){
-        stepperPosition = 10;
-      }
-      if (messageTemp == "20"){
-        stepperPosition = 20;
-      }
+      stepperPosition = messageTemp.toInt();
     }
     
 
@@ -92,19 +86,10 @@ struct struct_MQTT{
     */
   }
 
-  void sendData(char* topic, float payload){
+  void sendData(char* topic, char* payload){
     if (!client.connected()) MQTTConnect();
     client.loop();
-    if (topic == "esp32/temp"){
-      if (isnan(payload)) {
-        Serial.println("Fejl: Kunne ikke læse Dallas!");
-        return;
-      }
-      client.publish(topic, (String(payload) + " °C").c_str());
-    }
-    if (topic == "esp32/ldr"){
-      client.publish(topic, (String(payload) + " %").c_str());
-    }
+    client.publish(topic, payload);
   }
 
   void receiveData(){

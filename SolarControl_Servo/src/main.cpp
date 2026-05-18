@@ -2,7 +2,8 @@
 #include <WiFi.h>
 #include <MQTTPubSub.hpp>
 
-#define TOPIC "esp32/stepper"
+#define TOPIC_RX "esp32/stepper/value"
+#define TOPIC_TX "esp32/stepper/state"
 #define STEP 16
 #define DIR 17
 
@@ -13,7 +14,7 @@ void setup() {
   Serial.begin(9600);
   WIFI.setup();
   MQTT.MQTTConnect();
-  MQTT.MQTTSubscribe(TOPIC);
+  MQTT.MQTTSubscribe(TOPIC_RX);
 
   pinMode(STEP, OUTPUT);
   pinMode(DIR, OUTPUT);
@@ -22,7 +23,6 @@ void setup() {
 
 void loop() {
   MQTT.receiveData();
-  Serial.println(MQTT.stepperPosition);
 
   if (MQTT.stepperPosition == 10)
   {
@@ -34,6 +34,7 @@ void loop() {
       digitalWrite(STEP, LOW);
       delayMicroseconds(1000);
     }
+    MQTT.sendData(TOPIC_TX, "OPEN");
     delay(1000);
   }
   if (MQTT.stepperPosition == 20)
@@ -46,8 +47,8 @@ void loop() {
       digitalWrite(STEP, LOW);
       delayMicroseconds(1000);
     }
+    MQTT.sendData(TOPIC_TX, "CLOSED");
     delay(1000);
   }
-  
-  
+  MQTT.stepperPosition = 0;
 }

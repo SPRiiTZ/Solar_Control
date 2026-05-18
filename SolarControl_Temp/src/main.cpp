@@ -23,6 +23,6 @@ void setup() {
 void loop() {
   sensors.requestTemperatures();
   Serial.println(sensors.getTempCByIndex(0));
-  MQTT.sendData(TOPIC, sensors.getTempCByIndex(0));
+  MQTT.sendData(TOPIC, (String(sensors.getTempCByIndex(0))).c_str());
   delay(1000);
 }
